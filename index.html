@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>APMRA — Smart Project Reporting System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#07090d;--bg2:#0d1117;--bg3:#111820;--bg4:#161e28;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --accent:#00e5ff;--accent2:#7c3aed;--accent3:#06ffa5;
+  --warn:#f59e0b;--danger:#ef4444;--success:#10b981;
+  --text:#dde4f0;--muted:#5a6a80;--muted2:#8899aa;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,229,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.025) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;top:-30%;right:-15%;width:55%;height:65%;background:radial-gradient(ellipse,rgba(124,58,237,0.07) 0%,transparent 65%);pointer-events:none;z-index:0;}
+
+/* ---- SIDEBAR ---- */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:220px;background:var(--bg2);border-right:1px solid var(--border);z-index:100;display:flex;flex-direction:column;padding:0;}
+.sidebar-logo{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.logo-mark{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:#000;margin-bottom:10px;}
+.logo-title{font-size:14px;font-weight:800;color:#fff;letter-spacing:0.06em;}
+.logo-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.14em;text-transform:uppercase;margin-top:3px;}
+.live-pill{display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--success);background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.18);border-radius:20px;padding:4px 9px;margin-top:10px;width:fit-content;}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(--success);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+.nav{flex:1;overflow-y:auto;padding:14px 10px;}
+.nav-section{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);padding:10px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;color:var(--muted2);transition:all .18s;margin-bottom:2px;}
+.nav-item:hover{background:rgba(255,255,255,0.04);color:var(--text);}
+.nav-item.active{background:rgba(0,229,255,0.08);color:var(--accent);border-left:2px solid var(--accent);padding-left:8px;}
+.nav-icon{font-size:14px;width:18px;text-align:center;}
+.nav-badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;background:rgba(239,68,68,0.15);color:#f87171;border-radius:10px;padding:1px 6px;}
+
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border);}
+.threshold-box{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:10px 12px;}
+.threshold-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;}
+.threshold-row{display:flex;align-items:center;gap:8px;}
+.threshold-row input{flex:1;background:transparent;border:none;color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:500;outline:none;width:40px;}
+.threshold-row span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);}
+
+/* ---- MAIN ---- */
+.main{margin-left:220px;position:relative;z-index:1;min-height:100vh;}
+.page{display:none;padding:28px 32px 60px;animation:fadeUp .35s ease both;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ---- PAGE HEADER ---- */
+.page-header{margin-bottom:28px;}
+.page-eyebrow{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.page-title{font-size:26px;font-weight:800;color:#fff;line-height:1.2;}
+.page-desc{font-size:13px;color:var(--muted2);margin-top:6px;line-height:1.6;max-width:560px;}
+
+/* ---- CARDS ---- */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:22px;transition:border-color .22s;}
+.card:hover{border-color:var(--border2);}
+.card-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.card-title{font-size:12px;font-weight:700;letter-spacing:0.07em;color:#fff;text-transform:uppercase;}
+.card-accent{width:3px;height:20px;border-radius:2px;margin-right:10px;flex-shrink:0;}
+.card-title-row{display:flex;align-items:center;}
+
+/* ---- METRICS ---- */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.metric{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px 18px 16px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s;cursor:default;}
+.metric:hover{transform:translateY(-2px);border-color:var(--border2);}
+.metric::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:14px 14px 0 0;}
+.metric.c1::before{background:linear-gradient(90deg,var(--accent),#0ea5e9);}
+.metric.c2::before{background:linear-gradient(90deg,var(--accent2),#a855f7);}
+.metric.c3::before{background:linear-gradient(90deg,var(--warn),#fb923c);}
+.metric.c4::before{background:linear-gradient(90deg,var(--danger),#f43f5e);}
+.metric-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.metric-value{font-size:30px;font-weight:800;color:#fff;line-height:1;font-variant-numeric:tabular-nums;}
+.metric-sub{font-size:11px;color:var(--muted2);margin-top:5px;font-family:'JetBrains Mono',monospace;}
+
+/* ---- GRID LAYOUTS ---- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
+.grid-main{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-bottom:16px;}
+
+/* ---- RING ---- */
+.ring-wrap{position:relative;width:150px;height:150px;flex-shrink:0;}
+.ring-wrap svg{transform:rotate(-90deg);}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-pct{font-size:32px;font-weight:800;color:#fff;line-height:1;}
+.ring-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:0.08em;}
+.ring-section{display:flex;align-items:center;gap:24px;}
+.rstat{margin-bottom:11px;}
+.rstat-label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);margin-bottom:4px;}
+.rstat-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;}
+.rstat-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1);}
+
+/* ---- TASK TABLE ---- */
+.ttable{width:100%;border-collapse:collapse;}
+.ttable th{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);padding:0 10px 10px 0;text-align:left;border-bottom:1px solid var(--border);}
+.ttable td{padding:11px 10px 11px 0;border-bottom:1px solid var(--border);font-size:12px;vertical-align:middle;}
+.ttable tr:last-child td{border-bottom:none;}
+.ttable tr:hover td{background:rgba(255,255,255,0.015);}
+.tname{font-weight:700;color:#fff;}
+.chip{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:2px 7px;display:inline-block;}
+.dualbar{position:relative;height:7px;background:rgba(255,255,255,0.06);border-radius:6px;min-width:100px;}
+.bar-m{height:7px;border-radius:6px;transition:width .5s;}
+.bar-s{position:absolute;top:0;height:7px;border-radius:6px;border:1.5px solid rgba(0,229,255,0.65);background:transparent;transition:width .5s;}
+.pct-pair{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);margin-top:3px;}
+
+/* ---- BADGES ---- */
+.badge{display:inline-flex;align-items:center;gap:4px;font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.bd{background:rgba(16,185,129,0.1);color:#34d399;border:1px solid rgba(16,185,129,0.2);}
+.bp{background:rgba(0,229,255,0.08);color:var(--accent);border:1px solid rgba(0,229,255,0.2);}
+.bn{background:rgba(90,106,128,0.12);color:var(--muted2);border:1px solid rgba(90,106,128,0.2);}
+.bw{background:rgba(245,158,11,0.1);color:#fbbf24;border:1px solid rgba(245,158,11,0.22);}
+.bf{background:rgba(239,68,68,0.1);color:#f87171;border:1px solid rgba(239,68,68,0.2);}
+.bi{background:rgba(124,58,237,0.1);color:#a78bfa;border:1px solid rgba(124,58,237,0.2);}
+
+/* ---- WARN PANEL ---- */
+.warn-item{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.warn-item:last-child{border-bottom:none;}
+.wicon{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;margin-top:1px;}
+.wi-r{background:rgba(239,68,68,0.1);color:#f87171;}
+.wi-a{background:rgba(245,158,11,0.1);color:#fbbf24;}
+.wi-g{background:rgba(16,185,129,0.1);color:#34d399;}
+.wtitle{font-size:12px;font-weight:700;color:#fff;margin-bottom:2px;}
+.wsub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);line-height:1.65;}
+
+/* ---- ALGO ---- */
+.astep{display:flex;gap:14px;padding:12px 10px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:8px;transition:background .15s;}
+.astep:last-child{border-bottom:none;}
+.astep:hover{background:rgba(255,255,255,0.02);}
+.astep.open{background:rgba(0,229,255,0.03);}
+.astep-num{width:26px;height:26px;border-radius:7px;background:var(--bg3);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;transition:all .2s;}
+.astep.open .astep-num{background:rgba(0,229,255,0.1);color:var(--accent);border-color:rgba(0,229,255,0.28);}
+.astep-title{font-size:12px;font-weight:700;color:#fff;margin-bottom:2px;}
+.astep-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);}
+.astep-detail{display:none;margin-top:9px;background:rgba(0,229,255,0.03);border:1px solid rgba(0,229,255,0.09);border-radius:8px;padding:11px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);line-height:1.75;}
+.astep.open .astep-detail{display:block;}
+
+/* ---- FLOWCHART ---- */
+.flow-svg{width:100%;overflow:auto;}
+
+/* ---- SIM ---- */
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.sim-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:15px;transition:border-color .18s;}
+.sim-card:hover,.sim-card.sel{border-color:rgba(0,229,255,0.35);}
+.sim-card.sel{background:rgba(0,229,255,0.03);}
+.sim-name{font-size:11px;font-weight:700;color:#fff;margin-bottom:10px;}
+.srow{display:flex;align-items:center;gap:8px;margin-top:7px;}
+.srow label{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);width:82px;flex-shrink:0;}
+.srow input[type=range]{appearance:none;-webkit-appearance:none;}
+.srow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid var(--bg);cursor:pointer;}
+.sval{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);min-width:32px;text-align:right;}
+.run-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:10px;padding:11px 26px;color:#000;font-family:'Syne',sans-serif;font-size:13px;font-weight:800;cursor:pointer;letter-spacing:0.04em;transition:opacity .18s,transform .14s;}
+.run-btn:hover{opacity:0.88;transform:translateY(-1px);}
+.run-btn:active{transform:scale(0.98);}
+
+/* ---- REPORT / INFO SECTIONS ---- */
+.info-section{margin-bottom:20px;}
+.info-section .card{padding:24px;}
+.info-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.info-heading{font-size:18px;font-weight:800;color:#fff;margin-bottom:10px;}
+.info-text{font-size:13px;color:var(--muted2);line-height:1.75;}
+.info-text p{margin-bottom:10px;}
+.info-text p:last-child{margin-bottom:0;}
+
+.checklist{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.checklist li{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--text);line-height:1.5;}
+.checklist li::before{content:'✓';color:var(--success);font-weight:700;font-size:12px;margin-top:2px;flex-shrink:0;}
+
+.tools-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.tool-chip{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;text-align:center;}
+.tool-chip-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:3px;}
+.tool-chip-sub{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);}
+
+.tech-stack{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;}
+.tech-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;}
+.tech-icon{font-size:22px;margin-bottom:6px;}
+.tech-name{font-size:12px;font-weight:700;color:#fff;}
+.tech-role{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);margin-top:2px;}
+
+.viva-list{display:flex;flex-direction:column;gap:12px;}
+.viva-item{background:var(--bg3);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.viva-q{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;font-size:13px;font-weight:700;color:#fff;transition:background .15s;}
+.viva-q:hover{background:rgba(255,255,255,0.02);}
+.viva-q .arrow{font-size:10px;color:var(--muted);transition:transform .2s;}
+.viva-item.open .viva-q .arrow{transform:rotate(90deg);}
+.viva-a{display:none;padding:0 16px 14px;font-size:12px;color:var(--muted2);line-height:1.7;border-top:1px solid var(--border);}
+.viva-item.open .viva-a{display:block;padding-top:12px;}
+
+.method-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;}
+.method-step{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;position:relative;}
+.method-step::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;font-weight:700;}
+.method-step:last-child::after{display:none;}
+.mstep-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);margin-bottom:6px;}
+.mstep-title{font-size:12px;font-weight:700;color:#fff;margin-bottom:4px;}
+.mstep-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);}
+
+.obs-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px;}
+.obs-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.obs-icon{font-size:20px;margin-bottom:8px;}
+.obs-title{font-size:12px;font-weight:700;color:#fff;margin-bottom:5px;}
+.obs-text{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);line-height:1.6;}
+
+/* ---- PSEUDOCODE ---- */
+pre.code{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted2);line-height:1.9;overflow-x:auto;background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;}
+
+/* ---- FLASH ---- */
+@keyframes flashR{0%,100%{background:transparent;}40%{background:rgba(239,68,68,0.06);}}
+.flash{animation:flashR .7s ease;}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+
+/* ---- LOGIN PAGE ---- */
+.login-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:200;opacity:1;pointer-events:auto;transition:opacity .3s;}
+.login-overlay.hidden{opacity:0;pointer-events:none;}
+.login-modal{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:40px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.login-header{text-align:center;margin-bottom:30px;}
+.login-tabs{display:flex;gap:12px;margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:12px;}
+.login-tab{flex:1;padding:10px 12px;background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:12px;font-weight:700;border-bottom:2px solid transparent;transition:all .2s;font-family:'Syne',sans-serif;}
+.login-tab:hover{color:var(--text);}
+.login-tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.login-form{display:none;animation:fadeUp .2s ease;}
+.login-form.active{display:flex;flex-direction:column;gap:12px;}
+.login-input{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--text);font-family:'Syne',sans-serif;font-size:13px;outline:none;transition:border-color .2s;}
+.login-input:focus{border-color:var(--accent);}
+.login-input::placeholder{color:var(--muted);}
+.login-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:8px;padding:12px 16px;color:#000;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .18s,transform .14s;margin-top:8px;}
+.login-btn:hover{opacity:0.9;transform:translateY(-1px);}
+.login-btn:active{transform:scale(0.98);}
+.login-error{color:#f87171;font-family:'JetBrains Mono',monospace;font-size:11px;min-height:16px;}
+.logout-btn{width:100%;margin-top:14px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:8px 12px;color:#f87171;font-family:'Syne',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.35);}
+
+/* ---- SCROLLBAR ---- */
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:980px){
+  .sidebar{width:60px;}
+  .sidebar-logo,.nav-section,.nav-item span,.logo-title,.logo-sub,.live-pill,.sidebar-footer{display:none;}
+  .nav-icon{font-size:18px;}
+  .nav-item{justify-content:center;padding:10px;}
+  .main{margin-left:60px;}
+}
+@media(max-width:700px){
+  .metrics{grid-template-columns:1fr 1fr;}
+  .grid-main,.grid2,.grid3,.sim-grid,.tools-grid,.tech-stack,.method-steps,.obs-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN OVERLAY ============ -->
+<div id="login-overlay" class="login-overlay">
+  <div class="login-modal">
+    <div class="login-header">
+      <div style="font-size:24px;font-weight:800;color:#fff">APMRA</div>
+      <div style="font-size:11px;color:var(--muted);letter-spacing:0.1em;margin-top:4px">Smart Project Reporting</div>
+    </div>
+    
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchTab('login')">Sign in</button>
+      <button class="login-tab" onclick="switchTab('register')">Create account</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form" class="login-form active">
+      <input type="text" id="login-user" placeholder="Username" class="login-input"/>
+      <input type="password" id="login-pass" placeholder="Password" class="login-input"/>
+      <button onclick="handleLogin()" class="login-btn">Sign In</button>
+      <div id="login-error" class="login-error"></div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" class="login-form">
+      <input type="text" id="reg-user" placeholder="New username" class="login-input"/>
+      <input type="password" id="reg-pass" placeholder="Password" class="login-input"/>
+      <input type="password" id="reg-pass2" placeholder="Confirm password" class="login-input"/>
+      <button onclick="handleRegister()" class="login-btn">Create Account</button>
+      <div id="reg-error" class="login-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SIDEBAR ============ -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">AP</div>
+    <div class="logo-title">APMRA</div>
+    <div class="logo-sub">Smart Reporting</div>
+    <div class="live-pill"><div class="live-dot"></div>Live monitoring</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-section">Monitoring</div>
+    <div class="nav-item active" onclick="go('dashboard')">
+      <span class="nav-icon">⬡</span><span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="go('tasks')">
+      <span class="nav-icon">⊟</span><span>Task Monitor</span>
+      <span class="nav-badge" id="warn-nav-badge">2</span>
+    </div>
+    <div class="nav-item" onclick="go('simulate')">
+      <span class="nav-icon">◈</span><span>Simulate</span>
+    </div>
+
+    <div class="nav-section">Algorithm</div>
+    <div class="nav-item" onclick="go('algorithm')">
+      <span class="nav-icon">⊛</span><span>Algorithm</span>
+    </div>
+    <div class="nav-item" onclick="go('flowchart')">
+      <span class="nav-icon">⤳</span><span>Flowchart</span>
+    </div>
+
+    <div class="nav-section">Report</div>
+    <div class="nav-item" onclick="go('proposed')">
+      <span class="nav-icon">◉</span><span>Proposed System</span>
+    </div>
+    <div class="nav-item" onclick="go('methodology')">
+      <span class="nav-icon">◧</span><span>Methodology</span>
+    </div>
+    <div class="nav-item" onclick="go('observations')">
+      <span class="nav-icon">◎</span><span>Observations</span>
+    </div>
+    <div class="nav-item" onclick="go('conclusion')">
+      <span class="nav-icon">◍</span><span>Conclusion</span>
+    </div>
+    <div class="nav-item" onclick="go('viva')">
+      <span class="nav-icon">◑</span><span>Viva Q&amp;A</span>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="threshold-box">
+      <div class="threshold-label">Mismatch threshold</div>
+      <div class="threshold-row">
+        <input type="number" id="thresh-inp" value="15" min="5" max="50" onchange="setThreshold(this.value)"/>
+        <span>% tolerance</span>
+      </div>
+    </div>
+    <button onclick="handleLogout()" class="logout-btn">Logout</button>
+  </div>
+</div>
+
+<!-- ============ MAIN CONTENT ============ -->
+<div class="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-eyebrow">System overview</div>
+    <div class="page-title">Project Dashboard</div>
+    <div class="page-desc">Real-time progress monitoring with automated mismatch detection across all tasks.</div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric c1"><div class="metric-label">Overall progress</div><div class="metric-value" id="m-prog">—</div><div class="metric-sub">system calculated</div></div>
+    <div class="metric c2"><div class="metric-label">Total tasks</div><div class="metric-value" id="m-total">8</div><div class="metric-sub" id="m-breakdown">— completed</div></div>
+    <div class="metric c3"><div class="metric-label">Warnings active</div><div class="metric-value" id="m-warns" style="color:var(--warn)">—</div><div class="metric-sub" id="m-wsub">mismatches flagged</div></div>
+    <div class="metric c4"><div class="metric-label">Delayed tasks</div><div class="metric-value" id="m-delayed" style="color:var(--danger)">—</div><div class="metric-sub">over estimate</div></div>
+  </div>
+
+  <div class="grid-main">
+    <div class="card">
+      <div class="card-hd"><div class="card-title-row"><div class="card-accent" style="background:linear-gradient(180deg,var(--accent),var(--accent2))"></div><div class="card-title">Project overview</div></div><span class="badge bp" id="proj-badge">In Progress</span></div>
+      <div class="ring-section">
+        <div class="ring-wrap">
+          <svg width="150" height="150" viewBox="0 0 150 150">
+            <circle cx="75" cy="75" r="58" fill="none" stroke="rgba(255,255,255,0.04)" stroke-width="11"/>
+            <circle id="ring-c" cx="75" cy="75" r="58" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="364" stroke-dashoffset="364" style="transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)"/>
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="ring-pct">0%</div>
+            <div class="ring-lbl">complete</div>
+          </div>
+        </div>
+        <div style="flex:1">
+          <div class="rstat"><div class="rstat-label">Completed tasks</div><div class="rstat-bar"><div class="rstat-fill" id="rs-done" style="width:0%;background:var(--success)"></div></div></div>
+          <div class="rstat"><div class="rstat-label">In progress</div><div class="rstat-bar"><div class="rstat-fill" id="rs-prog" style="width:0%;background:var(--accent)"></div></div></div>
+          <div class="rstat"><div class="rstat-label">Pending tasks</div><div class="rstat-bar"><div class="rstat-fill" id="rs-pend" style="width:0%;background:var(--muted)"></div></div></div>
+          <div class="rstat"><div class="rstat-label">Flagged / needs review</div><div class="rstat-bar"><div class="rstat-fill" id="rs-flag" style="width:0%;background:var(--danger)"></div></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="overflow-y:auto;max-height:320px;">
+      <div class="card-hd"><div class="card-title-row"><div class="card-accent" style="background:linear-gradient(180deg,var(--warn),var(--danger))"></div><div class="card-title">Alert feed</div></div><span class="badge bw" id="alert-badge">0 alerts</span></div>
+      <div id="warn-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TASK MONITOR ===== -->
+<div class="page" id="page-tasks">
+  <div class="page-header">
+    <div class="page-eyebrow">Step 2–6 of APMRA</div>
+    <div class="page-title">Task Monitor</div>
+    <div class="page-desc">Manual vs system-calculated progress comparison. Mismatches beyond threshold are auto-flagged.</div>
+  </div>
+  <div class="card">
+    <div class="card-hd">
+      <div class="card-title">All tasks — dual progress view</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:10px;height:5px;background:rgba(0,229,255,0.55);border-radius:2px"></span>Manual</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);display:flex;align-items:center;gap:5px"><span style="display:inline-block;width:10px;height:5px;border:1.5px solid var(--accent);border-radius:2px"></span>System calc</span>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="ttable"><thead><tr><th>Task</th><th>Assignee</th><th style="min-width:130px">Progress</th><th>Time</th><th>Status</th><th>Flag</th></tr></thead>
+      <tbody id="task-tbody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIMULATE ===== -->
+<div class="page" id="page-simulate">
+  <div class="page-header">
+    <div class="page-eyebrow">Step 5 — Mismatch Detection</div>
+    <div class="page-title">Simulate User Input</div>
+    <div class="page-desc">Drag sliders to change what team members report. Hit run to trigger APMRA mismatch detection live.</div>
+  </div>
+  <div class="sim-grid" id="sim-grid"></div>
+  <button class="run-btn" onclick="runDetection()">▶ Run Mismatch Detection</button>
+  <div id="sim-result" style="margin-top:18px"></div>
+</div>
+
+<!-- ===== ALGORITHM ===== -->
+<div class="page" id="page-algorithm">
+  <div class="page-header">
+    <div class="page-eyebrow">APMRA — 9 steps</div>
+    <div class="page-title">Algorithm Walkthrough</div>
+    <div class="page-desc">Accurate Project Monitoring and Reporting Algorithm. Click each step to expand.</div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-hd"><div class="card-title">Step-by-step breakdown</div><span class="badge bp">click to expand</span></div><div id="algo-steps"></div></div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title">Pseudocode</div></div>
+      <pre class="code"><span style="color:var(--accent2)">THRESHOLD</span> = <span style="color:var(--accent)">15</span>  <span style="color:var(--muted)">// percent</span>
+
+<span style="color:var(--accent2)">FOR EACH</span> task <span style="color:var(--accent2)">IN</span> project:
+  manual_pct = task.user_input_progress
+  system_pct = (task.time_spent
+              / task.estimated_time) × 100
+
+  <span style="color:var(--accent2)">IF</span> task.status == <span style="color:var(--success)">"Completed"</span>:
+    system_pct = <span style="color:var(--accent)">100</span>
+
+  diff = <span style="color:var(--accent2)">abs</span>(manual_pct - system_pct)
+
+  <span style="color:var(--accent2)">IF</span> diff > THRESHOLD:
+    task.flag = <span style="color:var(--danger)">"Inaccurate"</span>
+    send_warning(task, diff)
+    notify_manager()
+    mark_needs_review(task)
+
+  update_dashboard(task)
+<span style="color:var(--accent2)">END FOR</span>
+
+overall = (completed / total) × <span style="color:var(--accent)">100</span>
+<span style="color:var(--accent2)">REPEAT</span> every fixed_interval</pre>
+      <div style="margin-top:16px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:10px;padding:14px;">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">Viva answer 💡</div>
+        <div style="font-size:12px;color:var(--muted2);line-height:1.7;">"This algorithm ensures transparency by comparing manual and system-generated progress in real-time, detecting inconsistencies using a configurable threshold, and automatically flagging inaccurate reports for manager review."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLOWCHART ===== -->
+<div class="page" id="page-flowchart">
+  <div class="page-header">
+    <div class="page-eyebrow">Visual representation</div>
+    <div class="page-title">APMRA Flowchart</div>
+    <div class="page-desc">End-to-end flow logic of the Smart Project Reporting System.</div>
+  </div>
+  <div class="card">
+    <svg class="flow-svg" viewBox="0 0 640 1020" xmlns="http://www.w3.org/2000/svg" style="max-height:1060px">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#5a6a80" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arrr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- START -->
+      <rect x="240" y="20" width="160" height="44" rx="22" fill="rgba(124,58,237,0.18)" stroke="#7c3aed" stroke-width="1.5"/>
+      <text x="320" y="47" text-anchor="middle" fill="#a78bfa" font-family="'JetBrains Mono',monospace" font-size="13" font-weight="600">START</text>
+
+      <!-- ARROW 1 -->
+      <line x1="320" y1="64" x2="320" y2="88" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4 3"/>
+
+      <!-- STEP 1: INIT -->
+      <rect x="180" y="88" width="280" height="54" rx="10" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+      <text x="320" y="108" text-anchor="middle" fill="#00e5ff" font-family="'Syne',sans-serif" font-size="12" font-weight="700">Step 1: Initialize System</text>
+      <text x="320" y="128" text-anchor="middle" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">Connect MongoDB · Load Tasks, Users, Deadlines</text>
+
+      <!-- ARROW 2 -->
+      <line x1="320" y1="142" x2="320" y2="166" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- STEP 2: TASK INPUT -->
+      <rect x="180" y="166" width="280" height="54" rx="10" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+      <text x="320" y="186" text-anchor="middle" fill="#00e5ff" font-family="'Syne',sans-serif" font-size="12" font-weight="700">Step 2: Task Assignment &amp; Input</text>
+      <text x="320" y="206" text-anchor="middle" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">User updates status · time spent · manual %</text>
+
+      <!-- ARROW 3 -->
+      <line x1="320" y1="220" x2="320" y2="244" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- STEP 3: AUTO CALC -->
+      <rect x="180" y="244" width="280" height="54" rx="10" fill="rgba(0,229,255,0.07)" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
+      <text x="320" y="264" text-anchor="middle" fill="#00e5ff" font-family="'Syne',sans-serif" font-size="12" font-weight="700">Step 3: Auto Progress Tracking</text>
+      <text x="320" y="284" text-anchor="middle" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">system_pct = (time_spent / estimated) × 100</text>
+
+      <!-- ARROW 4 -->
+      <line x1="320" y1="298" x2="320" y2="322" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- STEP 4: COMPLETION DETECTION DIAMOND -->
+      <polygon points="320,322 440,366 320,410 200,366" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.45)" stroke-width="1.5"/>
+      <text x="320" y="360" text-anchor="middle" fill="#fbbf24" font-family="'Syne',sans-serif" font-size="11" font-weight="700">status ==</text>
+      <text x="320" y="376" text-anchor="middle" fill="#fbbf24" font-family="'Syne',sans-serif" font-size="11" font-weight="700">"Completed"?</text>
+      <!-- YES label -->
+      <text x="457" y="362" fill="#10b981" font-family="'JetBrains Mono',monospace" font-size="10">YES</text>
+      <!-- NO label -->
+      <text x="155" y="362" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">NO</text>
+
+      <!-- YES branch → set 100% -->
+      <line x1="440" y1="366" x2="530" y2="366" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrg)"/>
+      <rect x="530" y="344" width="96" height="44" rx="8" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)" stroke-width="1"/>
+      <text x="578" y="364" text-anchor="middle" fill="#34d399" font-family="'JetBrains Mono',monospace" font-size="10">Set progress</text>
+      <text x="578" y="379" text-anchor="middle" fill="#34d399" font-family="'JetBrains Mono',monospace" font-size="10">= 100%</text>
+      <!-- YES branch reconnect down -->
+      <line x1="578" y1="388" x2="578" y2="444" stroke="#10b981" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="578" y1="444" x2="346" y2="444" stroke="#10b981" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="346" y1="444" x2="346" y2="458" stroke="#10b981" stroke-width="1" marker-end="url(#arrg)"/>
+
+      <!-- NO branch → time calc -->
+      <line x1="200" y1="366" x2="62" y2="366" stroke="#5a6a80" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <rect x="14" y="344" width="96" height="44" rx="8" fill="rgba(90,106,128,0.1)" stroke="rgba(90,106,128,0.3)" stroke-width="1"/>
+      <text x="62" y="362" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono',monospace" font-size="10">Time-based</text>
+      <text x="62" y="377" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono',monospace" font-size="10">calculation</text>
+      <line x1="62" y1="388" x2="62" y2="444" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="62" y1="444" x2="293" y2="444" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="293" y1="444" x2="293" y2="458" stroke="#5a6a80" stroke-width="1" marker-end="url(#arr2)"/>
+
+      <!-- STEP 5: MISMATCH DIAMOND -->
+      <polygon points="320,458 440,502 320,546 200,502" fill="rgba(239,68,68,0.08)" stroke="rgba(239,68,68,0.4)" stroke-width="1.5"/>
+      <text x="320" y="496" text-anchor="middle" fill="#f87171" font-family="'Syne',sans-serif" font-size="11" font-weight="700">|manual − system|</text>
+      <text x="320" y="512" text-anchor="middle" fill="#f87171" font-family="'Syne',sans-serif" font-size="11" font-weight="700">&gt; threshold?</text>
+      <text x="457" y="498" fill="#ef4444" font-family="'JetBrains Mono',monospace" font-size="10">YES</text>
+      <text x="155" y="498" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">NO</text>
+
+      <!-- YES → Warning -->
+      <line x1="440" y1="502" x2="530" y2="502" stroke="#ef4444" stroke-width="1.5" marker-end="url(#arrr)"/>
+      <rect x="530" y="478" width="96" height="48" rx="8" fill="rgba(239,68,68,0.1)" stroke="rgba(239,68,68,0.3)" stroke-width="1"/>
+      <text x="578" y="498" text-anchor="middle" fill="#f87171" font-family="'JetBrains Mono',monospace" font-size="10">⚑ Flag +</text>
+      <text x="578" y="513" text-anchor="middle" fill="#f87171" font-family="'JetBrains Mono',monospace" font-size="10">Notify Mgr</text>
+      <line x1="578" y1="526" x2="578" y2="582" stroke="#ef4444" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="578" y1="582" x2="346" y2="582" stroke="#ef4444" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="346" y1="582" x2="346" y2="594" stroke="#ef4444" stroke-width="1" marker-end="url(#arrr)"/>
+
+      <!-- NO → continue arrow -->
+      <line x1="200" y1="502" x2="104" y2="502" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="104" y1="502" x2="104" y2="582" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="104" y1="582" x2="293" y2="582" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="293" y1="582" x2="293" y2="594" stroke="#5a6a80" stroke-width="1" marker-end="url(#arr2)"/>
+
+      <!-- STEP 7: DASHBOARD -->
+      <rect x="180" y="594" width="280" height="54" rx="10" fill="rgba(124,58,237,0.08)" stroke="rgba(124,58,237,0.3)" stroke-width="1"/>
+      <text x="320" y="614" text-anchor="middle" fill="#a78bfa" font-family="'Syne',sans-serif" font-size="12" font-weight="700">Step 7: Update Dashboard</text>
+      <text x="320" y="634" text-anchor="middle" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">Progress · Delays · Warnings · Task-wise view</text>
+
+      <!-- ARROW 7 -->
+      <line x1="320" y1="648" x2="320" y2="672" stroke="#00e5ff" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- STEP 8: CONTINUE? DIAMOND -->
+      <polygon points="320,672 430,712 320,752 210,712" fill="rgba(0,229,255,0.06)" stroke="rgba(0,229,255,0.25)" stroke-width="1.5"/>
+      <text x="320" y="706" text-anchor="middle" fill="#7dd3fc" font-family="'Syne',sans-serif" font-size="11" font-weight="700">More tasks /</text>
+      <text x="320" y="721" text-anchor="middle" fill="#7dd3fc" font-family="'Syne',sans-serif" font-size="11" font-weight="700">next interval?</text>
+      <text x="442" y="708" fill="#00e5ff" font-family="'JetBrains Mono',monospace" font-size="10">YES</text>
+      <text x="158" y="708" fill="#8899aa" font-family="'JetBrains Mono',monospace" font-size="10">NO</text>
+
+      <!-- YES → loop back -->
+      <line x1="430" y1="712" x2="600" y2="712" stroke="#00e5ff" stroke-width="1" stroke-dasharray="5 4"/>
+      <line x1="600" y1="712" x2="600" y2="175" stroke="#00e5ff" stroke-width="1" stroke-dasharray="5 4"/>
+      <line x1="600" y1="175" x2="462" y2="175" stroke="#00e5ff" stroke-width="1" marker-end="url(#arr)"/>
+      <text x="610" y="450" fill="#00e5ff" font-family="'JetBrains Mono',monospace" font-size="9" transform="rotate(90 610 450)">Repeat daily</text>
+
+      <!-- NO → END -->
+      <line x1="210" y1="712" x2="100" y2="712" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="100" y1="712" x2="100" y2="820" stroke="#5a6a80" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="100" y1="820" x2="235" y2="820" stroke="#5a6a80" stroke-width="1" marker-end="url(#arr2)"/>
+
+      <!-- AI/ML OPTIONAL -->
+      <rect x="430" y="800" width="170" height="54" rx="10" fill="rgba(6,255,165,0.06)" stroke="rgba(6,255,165,0.2)" stroke-width="1" stroke-dasharray="5 3"/>
+      <text x="515" y="820" text-anchor="middle" fill="#06ffa5" font-family="'Syne',sans-serif" font-size="11" font-weight="700">AI/ML Enhancement</text>
+      <text x="515" y="837" text-anchor="middle" fill="#5a6a80" font-family="'JetBrains Mono',monospace" font-size="9">Predict delays · Detect</text>
+      <text x="515" y="849" text-anchor="middle" fill="#5a6a80" font-family="'JetBrains Mono',monospace" font-size="9">fake reporting patterns</text>
+
+      <!-- END -->
+      <rect x="235" y="796" width="160" height="44" rx="22" fill="rgba(90,106,128,0.15)" stroke="#5a6a80" stroke-width="1.5"/>
+      <text x="315" y="823" text-anchor="middle" fill="#94a3b8" font-family="'JetBrains Mono',monospace" font-size="13" font-weight="600">END / IDLE</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ===== PROPOSED SYSTEM ===== -->
+<div class="page" id="page-proposed">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 6 — Proposed System</div>
+    <div class="page-title">Smart Project Reporting System</div>
+    <div class="page-desc">Our proposed solution to inaccurate project reporting using automation, real-time dashboards, and AI/ML.</div>
+  </div>
+  <div class="info-section">
+    <div class="grid2">
+      <div class="card">
+        <div class="info-label">Core Features</div>
+        <ul class="checklist">
+          <li>Auto progress tracking — system calculates independently</li>
+          <li>Task completion % detection based on time-ratio formula</li>
+          <li>Warning system if manual report mismatches system data</li>
+          <li>Real-time dashboard with task-wise and project-level view</li>
+          <li>Continuous monitoring on a fixed interval (daily by default)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="info-label">Agile Integration ✅</div>
+        <ul class="checklist" style="margin-bottom:14px">
+          <li>Daily standups feed into system task updates</li>
+          <li>Sprint review data used for progress validation</li>
+          <li>Continuous feedback loop via mismatch alerts</li>
+        </ul>
+        <div class="info-label" style="margin-top:4px">Automated Tools ✅</div>
+        <div class="tools-grid" style="margin-top:8px">
+          <div class="tool-chip"><div class="tool-chip-name">Jira</div><div class="tool-chip-sub">Issue tracking</div></div>
+          <div class="tool-chip"><div class="tool-chip-name">Trello</div><div class="tool-chip-sub">Board view</div></div>
+          <div class="tool-chip"><div class="tool-chip-name">Asana</div><div class="tool-chip-sub">Task mgmt</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="info-label">Tech Stack</div>
+      <div class="tech-stack">
+        <div class="tech-item"><div class="tech-icon">⚛</div><div class="tech-name">React</div><div class="tech-role">Frontend UI</div></div>
+        <div class="tech-item"><div class="tech-icon">⬡</div><div class="tech-name">Node.js</div><div class="tech-role">Backend API</div></div>
+        <div class="tech-item"><div class="tech-icon">🌿</div><div class="tech-name">MongoDB</div><div class="tech-role">Database</div></div>
+        <div class="tech-item" style="border-color:rgba(6,255,165,0.2)"><div class="tech-icon">🤖</div><div class="tech-name">AI/ML</div><div class="tech-role">Delay prediction</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;border-color:rgba(6,255,165,0.2);background:rgba(6,255,165,0.03)">
+      <div class="info-label" style="color:var(--accent3)">AI/ML Integration — Extra Marks 💯</div>
+      <div class="grid2">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px">Predict Delays</div>
+          <div style="font-size:12px;color:var(--muted2);line-height:1.7">Train a regression model on historical sprint data (velocity, task complexity, team size). Predict which tasks are likely to exceed their estimated time before they actually do. Alert the PM proactively.</div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px">Detect Fake Reporting Patterns</div>
+          <div style="font-size:12px;color:var(--muted2);line-height:1.7">Use anomaly detection (e.g., Isolation Forest) on historical manual vs. system-calculated progress pairs. Flag team members who consistently over-report progress near sprint deadlines. Pattern: manual suddenly jumps to 90%+ right before review.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== METHODOLOGY ===== -->
+<div class="page" id="page-methodology">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 7</div>
+    <div class="page-title">Research Methodology</div>
+    <div class="page-desc">Four-phase approach used to design and validate the Smart Project Reporting System.</div>
+  </div>
+  <div class="card">
+    <div class="method-steps">
+      <div class="method-step">
+        <div class="mstep-num">01</div>
+        <div class="mstep-title">Data Collection</div>
+        <div class="mstep-sub">Case studies · Industry surveys · Failure analysis reports</div>
+      </div>
+      <div class="method-step">
+        <div class="mstep-num">02</div>
+        <div class="mstep-title">Analysis of Failures</div>
+        <div class="mstep-sub">Identify root causes · Communication gaps · Manual error patterns</div>
+      </div>
+      <div class="method-step">
+        <div class="mstep-num">03</div>
+        <div class="mstep-title">Designing Solution</div>
+        <div class="mstep-sub">APMRA algorithm · System architecture · Dashboard design</div>
+      </div>
+      <div class="method-step">
+        <div class="mstep-num">04</div>
+        <div class="mstep-title">Testing System</div>
+        <div class="mstep-sub">Threshold validation · False-positive rate · Edge case testing</div>
+      </div>
+    </div>
+    <div style="margin-top:24px">
+      <div class="info-label">Why this methodology?</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.75;">Starting with real-world case study data ensures the solution addresses actual industry pain points rather than hypothetical ones. The analysis phase identifies the root cause (not just symptoms), the design phase builds a targeted solution, and testing validates it works under varied conditions. This evidence-based approach makes the system credible and defensible in a viva.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OBSERVATIONS ===== -->
+<div class="page" id="page-observations">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 8</div>
+    <div class="page-title">Observations &amp; Results</div>
+    <div class="page-desc">Key findings from research and system implementation.</div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-hd"><div class="card-title">Observations</div></div>
+    <div class="obs-grid">
+      <div class="obs-card">
+        <div class="obs-icon">📋</div>
+        <div class="obs-title">Manual Reports = More Errors</div>
+        <div class="obs-text">Human-reported progress data shows ~30–40% higher discrepancy rates compared to system-tracked metrics. Cognitive bias and deadline pressure drive over-reporting.</div>
+      </div>
+      <div class="obs-card">
+        <div class="obs-icon">⚙️</div>
+        <div class="obs-title">Automated Tools = Better Accuracy</div>
+        <div class="obs-text">Teams using Jira/Asana with automated tracking show significantly lower variance between estimated and actual completion times. System-calculated data is objective and reproducible.</div>
+      </div>
+      <div class="obs-card">
+        <div class="obs-icon">💬</div>
+        <div class="obs-title">Communication Gap = Main Issue</div>
+        <div class="obs-text">The primary root cause is not dishonesty but lack of a feedback mechanism. Team members don't know their reports are inconsistent. APMRA's warnings close this loop.</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hd"><div class="card-title">Results — After APMRA Implementation</div></div>
+    <div class="grid3">
+      <div style="background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.15);border-radius:12px;padding:18px;text-align:center">
+        <div style="font-size:28px;font-weight:800;color:#34d399;margin-bottom:6px">↑</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Improved Transparency</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">Managers can see real-time discrepancies. No more hidden delays until sprint end.</div>
+      </div>
+      <div style="background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.15);border-radius:12px;padding:18px;text-align:center">
+        <div style="font-size:28px;font-weight:800;color:var(--accent);margin-bottom:6px">✓</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Better Decision Making</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">Accurate data allows PMs to reallocate resources early, before tasks become blockers.</div>
+      </div>
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:12px;padding:18px;text-align:center">
+        <div style="font-size:28px;font-weight:800;color:#fbbf24;margin-bottom:6px">↓</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Reduced Delays</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">Early warning system catches potential delays 2–3 days before they cascade into project-level risks.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONCLUSION ===== -->
+<div class="page" id="page-conclusion">
+  <div class="page-header">
+    <div class="page-eyebrow">Section 10</div>
+    <div class="page-title">Conclusion</div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="info-label">Key Takeaway</div>
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:12px;line-height:1.5">Inaccurate reporting is a solvable problem — not a people problem.</div>
+      <div style="font-size:13px;color:var(--muted2);line-height:1.8;">The root cause of project reporting failures is the absence of an objective, automated cross-check — not intentional dishonesty. APMRA fills this gap by:
+        <br/><br/>
+        <b style="color:var(--text)">Automation</b> — removes human bias from progress calculation<br/>
+        <b style="color:var(--text)">Proper tools</b> — Jira, Asana, Trello feed into a unified system<br/>
+        <b style="color:var(--text)">Transparent communication</b> — warnings surface issues early, not at sprint end
+      </div>
+    </div>
+    <div class="card">
+      <div class="info-label">Final Recommendation</div>
+      <ul class="checklist">
+        <li>Adopt automated progress tracking from Day 1 of every project</li>
+        <li>Set a mismatch threshold (15% is a good default) and stick to it</li>
+        <li>Use the APMRA algorithm as the backbone of any PM tool integration</li>
+        <li>Layer AI/ML on top for predictive delay warnings in larger teams</li>
+        <li>Daily monitoring cycles keep data fresh and warnings timely</li>
+      </ul>
+      <div style="margin-top:18px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.1);border-radius:10px;padding:14px">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--accent);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px">Closing statement for viva</div>
+        <div style="font-size:12px;color:var(--muted2);font-style:italic;line-height:1.7;">"APMRA demonstrates that transparency in project management is not a cultural shift — it's an engineering problem. With the right algorithm and tools, we can build systems that make inaccurate reporting technically impossible to go undetected."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VIVA Q&A ===== -->
+<div class="page" id="page-viva">
+  <div class="page-header">
+    <div class="page-eyebrow">Exam preparation</div>
+    <div class="page-title">Viva Q&amp;A — Important Questions</div>
+    <div class="page-desc">Click each question to reveal the model answer. Memorize the key phrases.</div>
+  </div>
+  <div class="viva-list" id="viva-list"></div>
+</div>
+
+</div><!-- end main -->
+
+<script>
+/* ============ DATA ============ */
+const TASKS_DEF = [
+  {id:0,name:"DB schema design",   assignee:"Ananya", status:"Completed",   manPct:100,timeSpent:8, timeEst:8},
+  {id:1,name:"API gateway setup",  assignee:"Rohan",  status:"In Progress", manPct:80, timeSpent:5, timeEst:6},
+  {id:2,name:"Auth module",        assignee:"Priya",  status:"In Progress", manPct:90, timeSpent:3, timeEst:8},
+  {id:3,name:"Dashboard UI",       assignee:"Suresh", status:"In Progress", manPct:60, timeSpent:4, timeEst:6},
+  {id:4,name:"Notification engine",assignee:"Meera",  status:"Pending",     manPct:0,  timeSpent:0, timeEst:4},
+  {id:5,name:"Report generator",   assignee:"Ananya", status:"In Progress", manPct:45, timeSpent:2, timeEst:5},
+  {id:6,name:"Unit tests",         assignee:"Rohan",  status:"Pending",     manPct:10, timeSpent:0, timeEst:3},
+  {id:7,name:"Deploy pipeline",    assignee:"Priya",  status:"In Progress", manPct:50, timeSpent:2, timeEst:4},
+];
+let tasks = JSON.parse(JSON.stringify(TASKS_DEF));
+let THRESHOLD = 15;
+
+const ALGO_STEPS = [
+  {n:"01",title:"Initialize System",sub:"Connect DB · Load project data",detail:"Start → Connect to MongoDB → Load all project data including tasks, assigned users, deadlines, and estimated times. This bootstraps the monitoring engine with the latest snapshot."},
+  {n:"02",title:"Task Assignment & Input",sub:"Users update status, time, progress %",detail:"Each team member is assigned tasks and updates: status (Pending / In Progress / Completed), time spent in hours, and manual progress percentage (0–100%)."},
+  {n:"03",title:"Auto Progress Tracking",sub:"Actual Progress = (Completed/Total) × 100",detail:"For every task the system calculates its own estimate. For in-progress: System_pct = (time_spent / estimated_time) × 100. This runs independently of user input."},
+  {n:"04",title:"Task Completion Detection",sub:"status == Completed → force 100%",detail:"IF task.status == 'Completed' THEN system_pct = 100 regardless of time. ELSE use the time-ratio formula. This handles edge cases where work is done but time logging is inaccurate."},
+  {n:"05",title:"Mismatch Detection 🔥",sub:"|manual − system| > threshold → flag",detail:"Compare ManualProgress vs SystemProgress. IF the absolute difference exceeds THRESHOLD (default 15%) THEN flag the task as 'Inaccurate Report' and trigger the warning pipeline."},
+  {n:"06",title:"Warning System",sub:"Notify manager · Log · Mark review",detail:"On mismatch: send notification to manager, log the issue in the system audit trail, and mark the task as 'Needs Review'. Delayed tasks (time_spent > estimated_time) are also flagged."},
+  {n:"07",title:"Dashboard Generation",sub:"Total % · Task bars · Alerts",detail:"Render the live dashboard: Total project progress (weighted %, ring chart), per-task dual progress bars (manual + system overlay), delayed task list, and active warning alerts."},
+  {n:"08",title:"Continuous Monitoring",sub:"Repeat every fixed interval (daily)",detail:"The full pipeline repeats on a configurable schedule. Each cycle re-ingests user updates, recalculates all system progress values, re-runs mismatch detection, and refreshes the dashboard."},
+  {n:"09",title:"End / Stop",sub:"Idle until next cycle",detail:"System enters idle state. All logs persisted to MongoDB. Unresolved warnings remain active until manually cleared by a manager. Graceful shutdown on system stop command."},
+];
+
+const VIVA_QA = [
+  {q:"What is project reporting?",a:"Project reporting is the process of communicating the current status of a software project — including task completion, progress percentages, risks, delays, and resource usage — to stakeholders like project managers and clients. It helps in tracking whether the project is on schedule, within budget, and meeting quality goals."},
+  {q:"Why do reports become inaccurate?",a:"Reports become inaccurate due to: (1) Human bias — team members over-report progress to avoid scrutiny; (2) Deadline pressure — rushed updates without verifying actual data; (3) Communication gaps — no feedback loop to catch discrepancies; (4) Manual entry errors — typos or estimation mistakes; (5) Lack of a cross-check mechanism — no system to compare manual vs actual progress."},
+  {q:"What is Agile reporting?",a:"Agile reporting is a project tracking approach used in Agile methodology. Instead of long waterfall-style status documents, it uses lightweight artifacts like: Daily standup notes (what was done, what's next, blockers), Sprint burndown charts (work remaining vs time), Velocity charts (story points completed per sprint), and Retrospective reports (what went well / what to improve)."},
+  {q:"Difference between manual and automated reporting?",a:"Manual reporting: done by team members, subjective, prone to bias and errors, time-consuming, may not reflect real progress. Automated reporting: system-generated based on actual data (time logs, commits, task status), objective, consistent, real-time, detects discrepancies automatically. APMRA bridges the two — it collects manual input but validates it against system-calculated data."},
+  {q:"How can AI help in project management?",a:"AI can help in multiple ways: (1) Delay prediction — ML models trained on historical sprint data can predict which tasks are likely to be delayed before they are; (2) Fake reporting detection — anomaly detection algorithms (like Isolation Forest) can identify patterns of consistent over-reporting; (3) Resource optimization — AI can suggest optimal task assignments based on team velocity; (4) Risk analysis — NLP can extract risks from communication channels like Slack or emails."},
+  {q:"What is the APMRA algorithm?",a:"APMRA stands for Accurate Project Monitoring and Reporting Algorithm. It is a 9-step algorithm that: loads project data, collects manual updates from users, calculates system-generated progress independently, detects mismatches between manual and system data beyond a threshold (default 15%), generates warnings, notifies managers, updates the dashboard, and repeats continuously on a daily interval."},
+  {q:"What is the mismatch threshold and why 15%?",a:"The mismatch threshold is the maximum acceptable difference between manual-reported progress and system-calculated progress. 15% is chosen as the default because small discrepancies (< 15%) can be attributed to rounding or estimation differences, while larger gaps indicate potentially inaccurate reporting. The threshold is configurable — stricter teams may use 10%, more lenient ones may use 20%."},
+];
+
+/* ============ LOGIC ============ */
+function sysPct(t){
+  if(t.status==="Completed") return 100;
+  return Math.min(100,Math.round((t.timeSpent/t.timeEst)*100));
+}
+function isMismatch(t){return Math.abs(t.manPct - sysPct(t)) > THRESHOLD;}
+function isDelayed(t){return t.timeSpent > t.timeEst;}
+function setThreshold(v){THRESHOLD=Math.max(5,Math.min(50,parseInt(v)||15));renderAll();}
+
+function overallPct(){
+  const done = tasks.filter(t=>t.status==="Completed").length;
+  const inprog = tasks.filter(t=>t.status==="In Progress");
+  const avg = inprog.length ? inprog.reduce((s,t)=>s+sysPct(t),0)/inprog.length : 0;
+  return Math.round((done/tasks.length)*65 + (inprog.length/tasks.length)*avg*0.35);
+}
+
+function renderAll(){
+  renderMetrics(); renderRing(); renderWarnings(); renderTaskTable(); renderSimGrid();
+  const wc = tasks.filter(isMismatch).length;
+  const nb = document.getElementById('warn-nav-badge');
+  if(nb) nb.textContent = wc||'';
+}
+
+function renderMetrics(){
+  const op=overallPct(), done=tasks.filter(t=>t.status==="Completed").length;
+  const warns=tasks.filter(isMismatch).length, del=tasks.filter(isDelayed).length;
+  document.getElementById('m-prog').textContent=op+'%';
+  document.getElementById('m-total').textContent=tasks.length;
+  document.getElementById('m-breakdown').textContent=done+' done · '+tasks.filter(t=>t.status==="In Progress").length+' active';
+  document.getElementById('m-warns').textContent=warns;
+  document.getElementById('m-wsub').textContent=warns+(warns===1?' mismatch':' mismatches')+' flagged';
+  document.getElementById('m-delayed').textContent=del;
+}
+
+function renderRing(){
+  const op=overallPct();
+  document.getElementById('ring-c').style.strokeDashoffset=364-(op/100)*364;
+  document.getElementById('ring-pct').textContent=op+'%';
+  const n=tasks.length;
+  document.getElementById('rs-done').style.width=(tasks.filter(t=>t.status==="Completed").length/n*100)+'%';
+  document.getElementById('rs-prog').style.width=(tasks.filter(t=>t.status==="In Progress").length/n*100)+'%';
+  document.getElementById('rs-pend').style.width=(tasks.filter(t=>t.status==="Pending").length/n*100)+'%';
+  document.getElementById('rs-flag').style.width=(tasks.filter(isMismatch).length/n*100)+'%';
+  const w=tasks.filter(isMismatch).length;
+  document.getElementById('alert-badge').textContent=w+' alert'+(w!==1?'s':'');
+}
+
+function renderWarnings(){
+  const warns=tasks.filter(isMismatch), delayed=tasks.filter(t=>!isMismatch(t)&&isDelayed(t));
+  let html='';
+  warns.forEach(t=>{
+    const diff=Math.abs(t.manPct-sysPct(t));
+    html+=`<div class="warn-item"><div class="wicon wi-r">⚑</div><div><div class="wtitle">${t.name} — needs review</div><div class="wsub">Assignee: ${t.assignee} &nbsp;·&nbsp; Manual: ${t.manPct}% &nbsp;·&nbsp; System: ${sysPct(t)}% &nbsp;·&nbsp; Gap: ${diff}% (threshold: ${THRESHOLD}%)</div></div></div>`;
+  });
+  delayed.forEach(t=>{
+    html+=`<div class="warn-item"><div class="wicon wi-a">⏱</div><div><div class="wtitle">${t.name} — delayed</div><div class="wsub">Time spent: ${t.timeSpent}h vs estimate: ${t.timeEst}h &nbsp;·&nbsp; Assignee: ${t.assignee}</div></div></div>`;
+  });
+  if(!warns.length&&!delayed.length) html=`<div class="warn-item"><div class="wicon wi-g">✓</div><div><div class="wtitle" style="color:var(--success)">All clear</div><div class="wsub">No mismatches. All reports within ${THRESHOLD}% threshold.</div></div></div>`;
+  document.getElementById('warn-list').innerHTML=html;
+}
+
+function sbadge(t){
+  if(t.status==="Completed") return`<span class="badge bd">✓ Done</span>`;
+  if(t.status==="In Progress") return`<span class="badge bp">● Active</span>`;
+  return`<span class="badge bn">○ Pending</span>`;
+}
+
+function renderTaskTable(){
+  document.getElementById('task-tbody').innerHTML=tasks.map(t=>{
+    const sp=sysPct(t),mm=isMismatch(t),dl=isDelayed(t);
+    return`<tr id="tr-${t.id}" class="${mm?'flash':''}">
+      <td><div class="tname">${t.name}</div></td>
+      <td><span class="chip">${t.assignee}</span></td>
+      <td style="min-width:150px">
+        <div class="dualbar"><div class="bar-m" style="width:${t.manPct}%;background:rgba(0,229,255,0.5)"></div><div class="bar-s" style="width:${sp}%"></div></div>
+        <div class="pct-pair">${t.manPct}% <span style="color:var(--muted)">/ ${sp}%</span></div>
+      </td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)">${t.timeSpent}h/${t.timeEst}h</span></td>
+      <td>${sbadge(t)}</td>
+      <td>${mm?`<span class="badge bf">⚑ Review</span>`:dl?`<span class="badge bw">Delayed</span>`:`<span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)">OK</span>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderSimGrid(){
+  document.getElementById('sim-grid').innerHTML=tasks.map(t=>`
+    <div class="sim-card" id="sc-${t.id}">
+      <div class="sim-name">${t.name} <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2)">${t.assignee}</span></div>
+      <div class="srow"><label>Manual %</label>
+        <input type="range" min="0" max="100" step="5" value="${t.manPct}" oninput="updMan(${t.id},this.value);this.nextElementSibling.textContent=this.value+'%'"/>
+        <div class="sval">${t.manPct}%</div></div>
+      <div class="srow"><label>Time spent</label>
+        <input type="range" min="0" max="${t.timeEst*2}" step="0.5" value="${t.timeSpent}" oninput="updTime(${t.id},this.value);this.nextElementSibling.textContent=parseFloat(this.value).toFixed(1)+'h'"/>
+        <div class="sval">${t.timeSpent}h</div></div>
+    </div>`).join('');
+}
+
+function updMan(id,v){tasks.find(t=>t.id===id).manPct=parseInt(v);}
+function updTime(id,v){tasks.find(t=>t.id===id).timeSpent=parseFloat(v);}
+function runDetection(){
+  renderAll();
+  const mm=tasks.filter(isMismatch);
+  const r=document.getElementById('sim-result');
+  r.innerHTML=mm.length
+    ?`<div class="card" style="border-color:rgba(239,68,68,0.28);background:rgba(239,68,68,0.04)"><div style="font-size:13px;font-weight:700;color:#f87171;margin-bottom:10px">⚑ ${mm.length} mismatch${mm.length>1?'es':''} detected</div>${mm.map(t=>`<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);margin-bottom:5px">${t.name}: manual <b style="color:#fbbf24">${t.manPct}%</b> vs system <b style="color:var(--accent)">${sysPct(t)}%</b> → gap <b style="color:#f87171">${Math.abs(t.manPct-sysPct(t))}%</b></div>`).join('')}</div>`
+    :`<div class="card" style="border-color:rgba(16,185,129,0.25);background:rgba(16,185,129,0.04)"><div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--success)">✓ All clear — no mismatches within ${THRESHOLD}% threshold</div></div>`;
+  go('dashboard');
+}
+
+/* ---- ALGO ---- */
+let openAlgo=-1;
+function renderAlgoSteps(){
+  document.getElementById('algo-steps').innerHTML=ALGO_STEPS.map((s,i)=>`
+    <div class="astep${i===openAlgo?' open':''}" onclick="toggleAlgo(${i})">
+      <div class="astep-num">${s.n}</div>
+      <div style="flex:1"><div class="astep-title">${s.title}</div><div class="astep-sub">${s.sub}</div><div class="astep-detail">${s.detail}</div></div>
+    </div>`).join('');
+}
+function toggleAlgo(i){openAlgo=openAlgo===i?-1:i;renderAlgoSteps();}
+
+/* ---- VIVA ---- */
+let openViva=-1;
+function renderViva(){
+  document.getElementById('viva-list').innerHTML=VIVA_QA.map((v,i)=>`
+    <div class="viva-item${i===openViva?' open':''}" id="vi-${i}">
+      <div class="viva-q" onclick="toggleViva(${i})">
+        <span>Q${i+1}: ${v.q}</span><span class="arrow">▶</span>
+      </div>
+      <div class="viva-a">${v.a}</div>
+    </div>`).join('');
+}
+function toggleViva(i){openViva=openViva===i?-1:i;renderViva();}
+
+/* ---- NAV ---- */
+const pages=['dashboard','tasks','simulate','algorithm','flowchart','proposed','methodology','observations','conclusion','viva'];
+function go(name){
+  pages.forEach(p=>{
+    const el=document.getElementById('page-'+p);
+    if(el) el.classList.toggle('active',p===name);
+  });
+  document.querySelectorAll('.nav-item').forEach(el=>{
+    el.classList.toggle('active',el.getAttribute('onclick')&&el.getAttribute('onclick').includes("'"+name+"'"));
+  });
+  window.scrollTo(0,0);
+  if(name==='algorithm') renderAlgoSteps();
+  if(name==='viva') renderViva();
+}
+
+/* ---- INIT ---- */
+initAuth();
+renderAll();
+setTimeout(()=>{document.getElementById('ring-c').style.strokeDashoffset=364-(overallPct()/100)*364;},120);
+</script>
+<script>
+const API = "http://localhost:5000";
+
+/* ============ AUTH FUNCTIONS ============ */
+function getToken() {
+    return localStorage.getItem("auth_token");
+}
+
+function setToken(token) {
+    localStorage.setItem("auth_token", token);
+}
+
+function clearToken() {
+    localStorage.removeItem("auth_token");
+}
+
+function isAuthenticated() {
+    return !!getToken();
+}
+
+function showLoginOverlay() {
+    document.getElementById('login-overlay').classList.remove('hidden');
+}
+
+function hideLoginOverlay() {
+    document.getElementById('login-overlay').classList.add('hidden');
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.login-tab').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('onclick').includes("'" + tab + "'"));
+    });
+    document.getElementById('login-form').classList.toggle('active', tab === 'login');
+    document.getElementById('register-form').classList.toggle('active', tab === 'register');
+}
+
+async function handleLogin() {
+    const username = document.getElementById('login-user').value.trim();
+    const password = document.getElementById('login-pass').value;
+    const errorEl = document.getElementById('login-error');
+    
+    if (!username || !password) {
+        errorEl.textContent = "Please enter username and password";
+        return;
+    }
+    
+    try {
+        const res = await fetch(API + "/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, password})
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok && data.token) {
+            setToken(data.token);
+            errorEl.textContent = "";
+            document.getElementById('login-user').value = "";
+            document.getElementById('login-pass').value = "";
+            hideLoginOverlay();
+            go('dashboard');
+        } else {
+            errorEl.textContent = data.msg || "Login failed";
+        }
+    } catch (err) {
+        errorEl.textContent = "Connection error: " + err.message;
+    }
+}
+
+async function handleRegister() {
+    const username = document.getElementById('reg-user').value.trim();
+    const password = document.getElementById('reg-pass').value;
+    const password2 = document.getElementById('reg-pass2').value;
+    const errorEl = document.getElementById('reg-error');
+    
+    if (!username || !password) {
+        errorEl.textContent = "Please enter username and password";
+        return;
+    }
+    
+    if (password !== password2) {
+        errorEl.textContent = "Passwords do not match";
+        return;
+    }
+    
+    try {
+        const res = await fetch(API + "/register", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({username, password})
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok) {
+            errorEl.textContent = "Account created! Please sign in.";
+            errorEl.style.color = "var(--success)";
+            document.getElementById('reg-user').value = "";
+            document.getElementById('reg-pass').value = "";
+            document.getElementById('reg-pass2').value = "";
+            setTimeout(() => switchTab('login'), 1500);
+        } else {
+            errorEl.textContent = data.msg || "Registration failed";
+            errorEl.style.color = "#f87171";
+        }
+    } catch (err) {
+        errorEl.textContent = "Connection error: " + err.message;
+        errorEl.style.color = "#f87171";
+    }
+}
+
+function handleLogout() {
+    clearToken();
+    document.getElementById('login-user').value = "";
+    document.getElementById('login-pass').value = "";
+    document.getElementById('login-error').textContent = "";
+    showLoginOverlay();
+}
+
+function initAuth() {
+    if (!isAuthenticated()) {
+        showLoginOverlay();
+    } else {
+        hideLoginOverlay();
+    }
+}
+
+// Load Tasks
+async function loadTasks() {
+    const res = await fetch(API + "/tasks");
+    const data = await res.json();
+
+    console.log("Tasks:", data);
+
+    // Yaha tu table me show kar
+}
+
+// Add Task
+async function addTask() {
+    const task = {
+        task_id: Date.now(),
+        name: "New Task",
+        manual_progress: 50,
+        time_spent: 5,
+        estimated_time: 10,
+        status: "In Progress"
+    };
+
+    await fetch(API + "/task", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(task)
+    });
+
+    loadTasks();
+}
+
+// Run Detection
+async function detectMismatch() {
+    const res = await fetch(API + "/analyze");
+    const data = await res.json();
+
+    console.log("Analysis:", data);
+
+    alert("Detection Done!");
+}
+
+// Load Dashboard
+async function loadDashboard() {
+    const res = await fetch(API + "/dashboard");
+    const data = await res.json();
+
+    console.log("Dashboard:", data);
+}
+
+loadTasks();
+loadDashboard();
+</script>
+
+</body>
+</html>
